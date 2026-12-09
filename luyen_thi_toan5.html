@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Luyện thi Toán 5 – Học kì I</title>
+<style>
+  :root{--bg:#fff7e6;--main:#ff8a3d;--ok:#2ecc71;--bad:#e74c3c;--ink:#2d3436}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Comic Sans MS","Trebuchet MS",Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:20px}
+  header{background:var(--main);color:#fff;text-align:center;padding:16px}
+  header h1{margin:0;font-size:26px}
+  main{max-width:780px;margin:0 auto;padding:18px}
+  .hidden{display:none!important}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+  .btn{background:var(--main);color:#fff;border:none;border-radius:16px;padding:14px 18px;font-size:20px;font-weight:bold;cursor:pointer;box-shadow:0 4px 0 #d9652a;font-family:inherit;margin:4px}
+  .btn:active{transform:translateY(3px);box-shadow:none}
+  .btn.green{background:var(--ok);box-shadow:0 4px 0 #1e8a4c}
+  .btn.blue{background:#3498db;box-shadow:0 4px 0 #2171a8}
+  .card{background:#fff;border-radius:18px;padding:20px;margin-bottom:16px;box-shadow:0 3px 8px rgba(0,0,0,.08)}
+  .q{font-weight:bold;margin-bottom:10px;line-height:1.5}
+  .story{background:#f3f8ff;border-left:6px solid #3498db;border-radius:10px;padding:12px;margin-bottom:12px;font-size:19px;line-height:1.6}
+  .opt{display:block;width:100%;text-align:left;background:#f4f6f8;border:3px solid transparent;border-radius:14px;padding:12px;margin:7px 0;font-size:19px;cursor:pointer;font-family:inherit;color:var(--ink)}
+  .opt.right{border-color:var(--ok);background:#e6f9ee}
+  .opt.wrong{border-color:var(--bad);background:#fdecea}
+  .opt:disabled{cursor:default}
+  .explain{background:#fffbea;border:2px solid #e0b400;border-radius:14px;padding:14px;margin-top:12px;font-size:18px;line-height:1.6}
+  .explain h4{margin:6px 0;font-size:19px}
+  .steps{margin:6px 0 0 0;padding-left:22px}
+  .score{text-align:center;font-size:28px;font-weight:bold}
+  .note{text-align:center;font-size:18px;opacity:.85}
+  .top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+  .ok{color:var(--ok);font-weight:bold}.no{color:var(--bad);font-weight:bold}
+  svg{display:block;margin:8px auto;max-width:100%;height:auto}
+  table.pv{border-collapse:collapse;margin:8px auto;font-size:18px}
+  table.pv td{border:2px solid #555;width:52px;height:36px;text-align:center}
+  table.pv th{font-size:14px;font-weight:normal;padding:2px 4px;color:#555}
+</style></head>
+<body>
+<header><h1>🌟 Luyện thi Toán 5 – Học kì I 🌟</h1></header>
+<main>
+<section id="home">
+  <div class="card"><div class="note">Con muốn làm gì nào?</div>
+    <div style="text-align:center"><button class="btn blue" onclick="show('count')">📝 Luyện tập nhiều câu</button></div></div>
+  <div class="card"><div class="note"><b>Đề thi</b>: mỗi đề 10 câu, mỗi câu 1 điểm, tổng 10 điểm</div><div class="grid" id="grid"></div></div>
+</section>
+<section id="count" class="hidden">
+  <div class="top"><button class="btn" onclick="show('home')">⬅ Quay lại</button></div>
+  <div class="card"><div class="note">Con muốn làm bao nhiêu câu?</div>
+    <div style="text-align:center"><button class="btn" onclick="startPractice(10)">10 câu</button><button class="btn" onclick="startPractice(20)">20 câu</button><button class="btn" onclick="startPractice(30)">30 câu</button><button class="btn" onclick="startPractice(50)">50 câu</button></div></div>
+</section>
+<section id="quiz" class="hidden">
+  <div class="top"><button class="btn" onclick="show('home')">⬅ Thoát</button><span id="progress" style="font-weight:bold"></span></div>
+  <div class="card" id="qcard"></div>
+  <div style="text-align:center"><button class="btn green hidden" id="nextBtn" onclick="nextQ()">Câu tiếp theo ➡</button></div>
+</section>
+<section id="result" class="hidden">
+  <div class="card"><div class="score" id="score"></div><div class="note" id="msg"></div></div>
+  <div class="card" id="wrongList"></div>
+  <div style="text-align:center">
+    <button class="btn green hidden" id="retryBtn" onclick="retryWrong()">🔁 Làm lại các câu sai</button>
+    <button class="btn" onclick="show('home')">🏠 Về trang chủ</button></div>
+</section>
+</main>
+<script>
+// ---------- seeded random ----------
+let R=Math.random;
+function seed(s){let a=s>>>0;R=()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+seed(Date.now()%100000+7);
+const rnd=(a,b)=>Math.floor(R()*(b-a+1))+a;
+const f=(x,d=0)=>x.toFixed(d).replace('.',',');
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(0,i);[a[i],a[j]]=[a[j],a[i]];}return a;};
+const EX=(s)=>'<h4>'+s+'</h4>';
+const STEPS=(arr)=>'<ol class="steps">'+arr.map(x=>'<li>'+x+'</li>').join('')+'</ol>';
+
+function makeQ(text, correct, expl, wrongs, extra=''){
+  const cs=f(correct.v,correct.d||0); const set=new Set([cs]); const opts=[cs];
+  for(const w of wrongs){const s=f(w.v,w.d||0); if(!set.has(s)&&w.v>=0){set.add(s);opts.push(s);} if(opts.length===4)break;}
+  let k=1; while(opts.length<4){const s=f(correct.v+k*(correct.step||1),correct.d||0); k++; if(!set.has(s)){set.add(s);opts.push(s);}}
+  return {story:extra, q:text, opts:shuffle(opts), ans:cs, expl};
+}
+// visuals
+function placeTable(numStr){
+  const parts=numStr.split(','); const ip=parts[0], dp=parts[1]||'';
+  const heads=['Trăm','Chục','Đơn vị','','Phần mười','Phần trăm','Phần nghìn'];
+  const digits=(ip.padStart(3,' ')+'|'+dp.padEnd(3,' ')).split('');
+  let h='<table class="pv"><tr>'; const cells=[];
+  const ipd=ip.split('').map(x=>x); const dpd=dp.split('');
+  ipd.forEach((d,i)=>{ cells.push([ '', d ]); });
+  let r='<table class="pv"><tr>'+ipd.map((d,i)=>'<th>'+['Chục','Đơn vị'][Math.max(0,ipd.length-1-i)]+'</th>').join('')+(dpd.length?'<th>,</th>':'')+dpd.map((d,i)=>'<th>'+['Phần mười','Phần trăm','Phần nghìn'][i]+'</th>').join('')+'</tr><tr>'+ipd.map(d=>'<td>'+d+'</td>').join('')+(dpd.length?'<td>,</td>':'')+dpd.map(d=>'<td>'+d+'</td>').join('')+'</tr></table>';
+  return r;
+}
+function svgRect(a,b){
+  const sc=Math.min(260/Math.max(a,b),30), w=a*sc, h=b*sc, pad=34;
+  let grid='';
+  for(let i=1;i<a;i++) grid+='<line x1="'+(pad+i*sc)+'" y1="'+pad+'" x2="'+(pad+i*sc)+'" y2="'+(pad+h)+'" stroke="#ccc"/>';
+  for(let j=1;j<b;j++) grid+='<line x1="'+pad+'" y1="'+(pad+j*sc)+'" x2="'+(pad+w)+'" y2="'+(pad+j*sc)+'" stroke="#ccc"/>';
+  return '<svg width="'+(w+pad*2)+'" height="'+(h+pad*2)+'"><rect x="'+pad+'" y="'+pad+'" width="'+w+'" height="'+h+'" fill="#bfe3ff" stroke="#1d5f8a" stroke-width="2"/>'+grid+'<text x="'+(pad+w/2)+'" y="'+(pad+h+22)+'" text-anchor="middle" font-size="16">'+a+' '+'</text><text x="'+(pad-10)+'" y="'+(pad+h/2)+'" text-anchor="end" font-size="16">'+b+'</text></svg>';
+}
+function svgTri(b,h){
+  const sc=Math.min(240/b,200/h), W=b*sc, Hh=h*sc, pad=30;
+  return '<svg width="'+(W+pad*2)+'" height="'+(Hh+pad*2)+'"><polygon points="'+pad+','+(pad+Hh)+' '+(pad+W)+','+(pad+Hh)+' '+pad+','+pad+'" fill="#ffe0b3" stroke="#b35c00" stroke-width="2"/><line x1="'+pad+'" y1="'+pad+'" x2="'+pad+'" y2="'+(pad+Hh)+'" stroke="#b35c00" stroke-dasharray="5,4"/><text x="'+(pad+W/2)+'" y="'+(pad+Hh+20)+'" text-anchor="middle" font-size="16">đáy '+b+'</text><text x="'+(pad-6)+'" y="'+(pad+Hh/2)+'" text-anchor="end" font-size="16">cao '+h+'</text></svg>';
+}
+function svgTrap(a,b,h){
+  const sc=Math.min(240/Math.max(a,b),200/h), A=a*sc, B=b*sc, H=h*sc, pad=34, off=(A-B)/2;
+  return '<svg width="'+(A+pad*2)+'" height="'+(H+pad*2)+'"><polygon points="'+pad+','+(pad+H)+' '+(pad+A)+','+(pad+H)+' '+(pad+off+B)+','+pad+' '+(pad+off)+','+pad+'" fill="#d8f5d0" stroke="#2e7d32" stroke-width="2"/><text x="'+(pad+A/2)+'" y="'+(pad+H+20)+'" text-anchor="middle" font-size="16">đáy lớn '+a+'</text><text x="'+(pad+off+B/2)+'" y="'+(pad-8)+'" text-anchor="middle" font-size="16">đáy bé '+b+'</text><text x="'+(pad-6)+'" y="'+(pad+H/2)+'" text-anchor="end" font-size="16">cao '+h+'</text></svg>';
+}
+function svgCircle(r){
+  const sc=Math.min(60,120/r), R=r*sc, pad=20, S=2*R+pad*2;
+  return '<svg width="'+S+'" height="'+S+'"><circle cx="'+S/2+'" cy="'+S/2+'" r="'+R+'" fill="#ffd6e7" stroke="#b0255f" stroke-width="2"/><line x1="'+S/2+'" y1="'+S/2+'" x2="'+(S/2+R)+'" y2="'+S/2+'" stroke="#b0255f" stroke-width="2"/><text x="'+(S/2+R/2)+'" y="'+(S/2-6)+'" text-anchor="middle" font-size="16">r = '+r+'</text></svg>';
+}
+function bars(vals,labels){
+  const max=Math.max(...vals), W=44, gap=18, H=140;
+  let s='<svg width="'+(vals.length*(W+gap)+20)+'" height="'+(H+40)+'">';
+  vals.forEach((v,i)=>{const h=v/max*H; const x=10+i*(W+gap); s+='<rect x="'+x+'" y="'+(H-h+10)+'" width="'+W+'" height="'+h+'" fill="#7fb8ff"/><text x="'+(x+W/2)+'" y="'+(H-h+4)+'" text-anchor="middle" font-size="15">'+v+'</text><text x="'+(x+W/2)+'" y="'+(H+30)+'" text-anchor="middle" font-size="14">'+labels[i]+'</text>';});
+  return s+'</svg>';
+}
+function squaresGrid(a,b){ // a x b unit grid, for multiplication
+  let s='<div style="display:inline-block;border:2px solid #1d5f8a">';
+  for(let j=0;j<b;j++){ s+='<div style="display:flex">'; for(let i=0;i<a;i++) s+='<div style="width:18px;height:18px;border:1px solid #9cc7ea;background:#cfe8ff"></div>'; s+='</div>'; }
+  return s+'</div>';
+}
+
+// ---------- generators (each returns a question object) ----------
+const GENS = [
+ // 0 cộng thập phân
+ ()=>{ const a=rnd(100,999)/100,b=rnd(100,999)/100,c=a+b; const A=f(a,2),B=f(b,2),C=f(c,2);
+   return makeQ('Tính: '+A+' + '+B+' = ?', {v:c,d:2,step:0.1}, EX('Cách làm')+STEPS(['Viết hai số sao cho dấu phẩy nằm thẳng cột:<br>'+A+'<br>+ '+B,'Cộng từ phải sang trái, không quên nhớ.','Đặt dấu phẩy thẳng cột ở kết quả: '+C+'.']), [{v:c+0.01,d:2},{v:c-0.1,d:2}]); },
+ // 1 trừ thập phân
+ ()=>{ let a=rnd(1000,9999)/100,b=rnd(100,999)/100; if(b>a)[a,b]=[b,a]; const c=a-b; const A=f(a,2),B=f(b,2),C=f(c,2);
+   return makeQ('Tính: '+A+' − '+B+' = ?', {v:c,d:2,step:0.1}, EX('Cách làm')+STEPS(['Đặt hai số thẳng cột dấu phẩy.','Trừ từ phải sang trái. Nếu không đủ trừ thì mượn 1 ở hàng bên trái.','Kết quả: '+C+'.']), [{v:c+0.1,d:2},{v:c-0.01,d:2}]); },
+ // 2 nhân thập phân + minh họa
+ ()=>{ const A=rnd(11,99),B=rnd(2,9),c=A*B/10; const a=f(A/10,1);
+   return makeQ('Tính: '+a+' × '+B+' = ?', {v:c,d:1,step:0.1}, EX('Cách làm')+STEPS(['Bỏ dấu phẩy, nhân như số tự nhiên: '+A+' × '+B+' = '+(A*B)+'.','Số '+a+' có 1 chữ số ở phần thập phân, nên kết quả cũng có 1 chữ số.','Đếm từ phải sang trái, đặt dấu phẩy: '+f(c,1)+'.'])+'<div class="note">Ví dụ hình: '+a+' gồm '+A+' phần nhỏ, mỗi phần nhỏ bằng 0,1.</div>', [{v:c+0.1,d:1},{v:c*10,d:1}]); },
+ // 3 chia tìm thương
+ ()=>{ const q=rnd(2,25),d=rnd(2,9),x=q*d;
+   return makeQ(x+' : '+d+' = ?', {v:q,step:1}, EX('Cách làm')+STEPS(['Hãy nghĩ: '+d+' nhân với số nào thì bằng '+x+'?','Ta có '+d+' × '+q+' = '+x+'.','Vậy '+x+' : '+d+' = '+q+'.'])+'<div class="note">Hình minh họa: chia '+x+' cái kẹo thành '+d+' phần bằng nhau, mỗi phần có '+q+' cái.</div>', [{v:q+1,d:0},{v:q-1,d:0}]); },
+ // 4 đổi kg -> tấn
+ ()=>{ const g=rnd(1,9)*1000+rnd(0,999),c=g/1000;
+   return makeQ(g+' kg = ? tấn', {v:c,d:3,step:0.1}, EX('Cách làm')+STEPS(['Nhớ: 1 tấn = 1 000 kg.','Đổi kg sang tấn ta chia cho 1 000, dịch dấu phẩy sang trái 3 chữ số.','Kết quả: '+f(c,3)+' tấn.'])+placeTable(f(g,0)).replace('<table class="pv">','<table class="pv">'), [{v:c*10,d:3},{v:c/10,d:4}]); },
+ // 5 m² -> dm²
+ ()=>{ const m=rnd(1,30)+rnd(0,99)/100,c=m*100;
+   return makeQ(f(m,2)+' m² = ? dm²', {v:c,d:0,step:10}, EX('Cách làm')+STEPS(['1 m² = 100 dm².','Nhân '+f(m,2)+' với 100, tức là dịch dấu phẩy sang phải 2 chữ số.','Kết quả: '+f(c,0)+' dm².'])+'<div class="note">Hình minh họa: 1 m² gồm 100 ô vuông nhỏ, mỗi ô là 1 dm².</div>'+squaresGrid(10,10), [{v:c/10,d:0},{v:m*10,d:0}]); },
+ // 6 hình chữ nhật
+ ()=>{ const a=rnd(3,12),b=rnd(2,9),s=a*b;
+   return makeQ('Hình chữ nhật dài '+a+' m, rộng '+b+' m. Diện tích là bao nhiêu m²?', {v:s,step:2}, EX('Cách làm')+STEPS(['Công thức: Diện tích = dài × rộng.','Thay số: '+a+' × '+b+' = '+s+' m².'])+svgRect(a,b)+'<div class="note">Hình được chia thành ô vuông 1 m × 1 m, đếm được '+s+' ô.</div>', [{v:2*(a+b),d:0},{v:a+b,d:0}]); },
+ // 7 tam giác
+ ()=>{ const b=rnd(3,15),h=rnd(2,10)*2,s=b*h/2;
+   return makeQ('Tam giác có đáy '+b+' cm và chiều cao '+h+' cm. Diện tích là bao nhiêu cm²?', {v:s,step:3}, EX('Cách làm')+STEPS(['Công thức: Diện tích = đáy × chiều cao : 2.','Thay số: '+b+' × '+h+' : 2 = '+(b*h)+' : 2 = '+s+' cm².','Lý do chia 2: tam giác bằng một nửa hình chữ nhật có cùng đáy và chiều cao.'])+svgTri(b,h), [{v:b*h,d:0},{v:s+b,d:0}]); },
+ // 8 hình thang
+ ()=>{ const a=rnd(4,15),b=rnd(2,a-1),h=rnd(2,8)*2,s=(a+b)*h/2;
+   return makeQ('Hình thang có đáy lớn '+a+' cm, đáy bé '+b+' cm, chiều cao '+h+' cm. Diện tích là bao nhiêu cm²?', {v:s,step:4}, EX('Cách làm')+STEPS(['Công thức: Diện tích = (đáy lớn + đáy bé) × chiều cao : 2.','Tổng hai đáy: '+a+' + '+b+' = '+(a+b)+'.','Thay số: '+(a+b)+' × '+h+' : 2 = '+s+' cm².'])+svgTrap(a,b,h), [{v:(a+b)*h,d:0},{v:s+a,d:0}]); },
+ // 9 hình tròn
+ ()=>{ const r=rnd(1,10),s=r*r*3.14;
+   return makeQ('Hình tròn có bán kính '+r+' cm (lấy π = 3,14). Diện tích là bao nhiêu cm²?', {v:s,d:2,step:1}, EX('Cách làm')+STEPS(['Công thức: Diện tích = bán kính × bán kính × 3,14.','Thay số: '+r+' × '+r+' × 3,14 = '+f(s,2)+' cm².'])+svgCircle(r), [{v:2*r*3.14,d:2},{v:r*3.14,d:2}]); },
+ // 10 trung bình cộng
+ ()=>{ const v=[rnd(10,40),rnd(10,40),rnd(10,40),rnd(10,40)],sum=v.reduce((x,y)=>x+y,0),avg=sum/4;
+   return makeQ('Trung bình cộng của '+v.join(', ')+' là bao nhiêu?', {v:avg,d:2,step:1}, EX('Cách làm')+STEPS(['Bước 1: Tính tổng: '+v.join(' + ')+' = '+sum+'.','Bước 2: Chia cho số lượng số: '+sum+' : 4 = '+f(avg,2)+'.'])+'<div class="note">Hình minh họa: nếu san đều các cột, mỗi cột sẽ bằng trung bình cộng.</div>'+bars(v,['A','B','C','D']), [{v:sum/3,d:2},{v:avg+1,d:2}]); },
+ // 11 tìm x
+ ()=>{ const a=rnd(2,9),x=rnd(2,20),b=a*x;
+   return makeQ('Tìm x: x × '+a+' = '+b, {v:x,step:1}, EX('Cách làm')+STEPS(['x là thừa số chưa biết. Muốn tìm thừa số, lấy tích chia cho thừa số kia.','x = '+b+' : '+a+' = '+x+'.','Thử lại: '+x+' × '+a+' = '+b+' (đúng).']), [{v:x+1,d:0},{v:x-1,d:0}]); },
+];
+
+// Câu trắc nghiệm dài (đọc đề rồi chọn đáp án)
+const LONG = [
+ ()=>{ const n1=rnd(12,30),n2=rnd(8,20),n3=rnd(3,9),tot=n1*n2*n3, pr=rnd(2,6)*1000;
+   const cost=tot*pr/1000; const story='Một trường tiểu học mua bút chì để tặng học sinh. Có '+n1+' hộp bút, mỗi hộp có '+n2+' cây bút. Mỗi cây bút giá '+f(pr/1000,0)+' 000 đồng.'.replace(' 000 đồng','')+' Nhà trường chia đều số bút cho '+n3+' lớp.';
+   const story2='Một trường tiểu học mua bút chì để tặng học sinh. Có '+n1+' hộp bút, mỗi hộp có '+n2+' cây bút, mỗi cây bút giá '+(pr)+' đồng. Nhà trường chia đều số bút cho '+n3+' lớp.';
+   const perClass=tot/n3;
+   return makeQ('Mỗi lớp nhận được bao nhiêu cây bút?', {v:perClass,step:1}, EX('Cách làm')+STEPS(['Tổng số bút: '+n1+' × '+n2+' = '+(n1*n2)+' cây.','Số bút mỗi lớp: '+(n1*n2)+' : '+n3+' = '+perClass+' cây.']), [{v:perClass+2,d:0},{v:n1*n2,d:0}], story2); },
+ ()=>{ const a=rnd(4,9),b=rnd(3,8),c=rnd(5,12),sum=a+b+c;
+   const story='Bạn Lan đọc sách trong 3 tuần. Tuần thứ nhất đọc '+a+' trang mỗi ngày trong 7 ngày? Không — hãy đọc đề sau: Tuần 1 Lan đọc '+a*7+' trang, tuần 2 đọc '+b*7+' trang, tuần 3 đọc '+c*7+' trang.';
+   const story2='Bạn Lan đọc sách trong 3 tuần. Tuần 1 đọc được '+(a*7)+' trang, tuần 2 đọc được '+(b*7)+' trang, tuần 3 đọc được '+(c*7)+' trang.';
+   const total=(a+b+c)*7; const avgW=total/3;
+   return makeQ('Trung bình mỗi tuần Lan đọc được bao nhiêu trang?', {v:avgW,d:1,step:1}, EX('Cách làm')+STEPS(['Tổng số trang trong 3 tuần: '+(a*7)+' + '+(b*7)+' + '+(c*7)+' = '+total+' trang.','Trung bình mỗi tuần: '+total+' : 3 = '+f(avgW,1)+' trang.']), [{v:total,d:1},{v:avgW+1,d:1}], story2); },
+ ()=>{ const L=rnd(10,25),W=rnd(6,15),ratio=rnd(2,4); const s=L*W;
+   const story='Một mảnh vườn hình chữ nhật có chiều dài '+L+' m và chiều rộng '+W+' m. Người ta dành 1/'+ratio+' diện tích để trồng hoa, phần còn lại trồng rau.';
+   const flowers=s/ratio, veg=s-flowers;
+   return makeQ('Diện tích phần trồng rau là bao nhiêu m²?', {v:veg,step:1}, EX('Cách làm')+STEPS(['Diện tích vườn: '+L+' × '+W+' = '+s+' m².','Diện tích trồng hoa: '+s+' : '+ratio+' = '+flowers+' m².','Diện tích trồng rau: '+s+' − '+flowers+' = '+veg+' m².'])+svgRect(L,W), [{v:s,d:0},{v:flowers,d:0}], story); }
+];
+
+// ---------- state & flow ----------
+let items=[],idx=0,wrongSet=new Set(),wrongIdx=[],mode='practice',examN=0,examAns=[],examItems=[];
+function show(id){['home','count','quiz','result'].forEach(s=>document.getElementById(s).classList.toggle('hidden',s!==id));window.scrollTo(0,0);}
+function pickGen(){ return R()<0.2 ? LONG[rnd(0,LONG.length-1)]() : GENS[rnd(0,GENS.length-1)](); }
+
+// Practice
+function startPractice(n){ mode='practice'; seed(Date.now()%100000+3); items=[]; for(let i=0;i<n;i++) items.push(pickGen()); idx=0; wrongSet=new Set(); show('quiz'); renderQ(); }
+function renderQ(){
+  const it=items[idx]; document.getElementById('progress').textContent='Câu '+(idx+1)+' / '+items.length;
+  document.getElementById('nextBtn').classList.add('hidden');
+  const card=document.getElementById('qcard');
+  card.innerHTML=(it.story?'<div class="story">'+it.story+'</div>':'')+'<div class="q">'+it.q+'</div>';
+  it.opts.forEach((o,j)=>{const b=document.createElement('button');b.className='opt';b.textContent='ABCD'[j]+'. '+o;b.onclick=()=>answer(it,o,card,idx,b);card.appendChild(b);});
+}
+function answer(it,o,card,i,btn){
+  const btns=card.querySelectorAll('.opt');
+  if(o===it.ans){
+    btns.forEach(b=>{b.disabled=true; if(b.textContent.slice(3)===it.ans)b.classList.add('right');});
+    const ex=document.createElement('div');ex.className='explain';ex.innerHTML='<span class="ok">✔ Đúng rồi! Giỏi quá!</span>';card.appendChild(ex);
+    const nb=document.getElementById('nextBtn');nb.textContent=idx<items.length-1?'Câu tiếp theo ➡':'Xem kết quả 🏁';nb.classList.remove('hidden');
+  } else {
+    wrongSet.add(i); btn.classList.add('wrong'); btn.disabled=true;
+    let ex=card.querySelector('.explain'); if(!ex){ex=document.createElement('div');ex.className='explain';card.appendChild(ex);}
+    ex.innerHTML='<span class="no">✘ Chưa đúng. Con xem phần giải thích rồi chọn lại nhé!</span>'+it.expl;
+    btns.forEach(b=>{ if(b.textContent.slice(3)===it.ans) b.classList.add('right'); });
+    btns.forEach(b=>b.disabled=true);
+    const nb=document.getElementById('nextBtn');nb.textContent=idx<items.length-1?'Câu tiếp theo ➡':'Xem kết quả 🏁';nb.classList.remove('hidden');
+  }
+}
+function nextQ(){ if(mode==='exam'){ if(idx<items.length-1){idx++;renderQ();} else finishExam(); return; } if(idx<items.length-1){idx++;renderQ();} else finishPractice(); }
+function finishPractice(){
+  wrongIdx=[...wrongSet].sort((a,b)=>a-b); const correct=items.length-wrongIdx.length;
+  document.getElementById('score').textContent='Con làm đúng '+correct+' / '+items.length+' câu ('+f(correct*10/items.length,1)+' điểm/10)';
+  document.getElementById('msg').textContent=wrongIdx.length?'Cố lên nhé! Làm lại các câu sai để nhớ bài hơn. 💪':'Tuyệt vời, con không sai câu nào! 🥳';
+  document.getElementById('retryBtn').classList.toggle('hidden',wrongIdx.length===0);
+  document.getElementById('retryBtn').onclick=retryWrong;
+  document.getElementById('wrongList').innerHTML=wrongIdx.length?'<div class="q">Các câu con đã sai (xem lại giải thích):</div>'+wrongIdx.map(i=>'<div class="card" style="box-shadow:none;border:2px solid #f0c4c4">'+(items[i].story?'<div class="story">'+items[i].story+'</div>':'')+'<b>'+items[i].q+'</b> Đáp án: '+items[i].ans+items[i].expl+'</div>').join(''):'';
+  show('result');
+}
+function retryWrong(){ mode='practice'; items=wrongIdx.map(i=>items[i]); idx=0; wrongSet=new Set(); show('quiz'); renderQ(); }
+
+// Exam: 10 câu, 1 điểm mỗi câu. Mỗi đề có bộ câu cố định (seed theo số đề).
+function buildGrid(){const g=document.getElementById('grid');g.innerHTML='';for(let n=1;n<=10;n++){const b=document.createElement('button');b.className='btn';b.textContent='Đề '+n;b.onclick=()=>startExam(n);g.appendChild(b);}}
+function startExam(n){
+  mode='exam'; examN=n; seed(n*7919+13);
+  examItems=[]; for(let i=0;i<10;i++){ examItems.push(i===9? LONG[n%LONG.length]() : pickGen()); }
+  items=examItems; idx=0; wrongSet=new Set(); examAns=new Array(10).fill(null);
+  show('quiz'); renderExamQ();
+}
+function renderExamQ(){ renderQ(); }
+function finishExam(){
+  const correct=items.length-[...wrongSet].length; // wrongSet tracks first-try errors
+  wrongIdx=[...wrongSet].sort((a,b)=>a-b);
+  document.getElementById('score').textContent='Đề '+examN+': '+(10-wrongIdx.length)+' / 10 điểm';
+  document.getElementById('msg').textContent=(10-wrongIdx.length)>=8?'Giỏi quá! 🥳':'Cố gắng ôn lại các câu sai nhé! 💪';
+  document.getElementById('retryBtn').classList.toggle('hidden',wrongIdx.length===0);
+  document.getElementById('retryBtn').onclick=retryWrong;
+  document.getElementById('wrongList').innerHTML=wrongIdx.length?'<div class="q">Các câu con đã sai (xem lại giải thích):</div>'+wrongIdx.map(i=>'<div class="card" style="box-shadow:none;border:2px solid #f0c4c4">'+(items[i].story?'<div class="story">'+items[i].story+'</div>':'')+'<b>'+items[i].q+'</b> Đáp án: '+items[i].ans+items[i].expl+'</div>').join(''):'';
+  show('result');
+}
+buildGrid();
+</script></body></html>
